@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login_title') }} · {{ t('brand') }}{% endblock %}
+{% block content %}
+<section class="login-panel">
+  <div class="login-langs lang-switch" style="margin-bottom:1rem">
+    {% for code in panel_langs %}
+    <a href="{{ url_for('admin.set_lang', code=code, next=url_for('admin.login')) }}" class="{% if panel_lang == code %}active{% endif %}">{{ panel_labels[code] }}</a>
+    {% endfor %}
+  </div>
+  <p class="eyebrow">{{ t('login_eyebrow') }}</p>
+  <h1>{{ t('login_title') }}</h1>
+  <p class="sub">{{ t('login_sub') }}</p>
+  <form method="post" class="stack">
+    <label>
+      {{ t('login_user') }}
+      <input type="text" name="username" autocomplete="username" required autofocus />
+    </label>
+    <label>
+      {{ t('login_pass') }}
+      <input type="password" name="password" autocomplete="current-password" required />
+    </label>
+    <button type="submit" class="btn primary">{{ t('login_btn') }}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}{{ t('docs_title') }} · {{ t('brand') }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ t('docs_eyebrow') }}</p>
+    <h1>{{ t('docs_title') }}</h1>
+    <p class="page-sub">{{ t('docs_sub') }}</p>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('docs_access') }}</h2>
+      <p class="panel-sub">{{ t('docs_base') }} · <code>{{ api_base }}</code></p>
+    </div>
+  </div>
+  {% if details_error %}
+    <div class="notice warn"><code>{{ details_error }}</code></div>
+  {% elif allowed %}
+    <div class="ui-pills">
+      {% for slug in allowed %}
+        <span class="tag">{{ ui_label(slug) }} <code>/api/{{ slug }}</code></span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">{{ t('api_set_key') }}</p>
+  {% endif %}
+</section>
+
+<section class="panel docs">
+  <div class="panel-head"><h2>{{ t('docs_auth') }}</h2></div>
+  <p class="empty">{{ t('docs_auth_sub') }}</p>
+  <div class="code-block">
+    <button type="button" class="icon-btn" data-copy-code>{{ t('copy') }}</button>
+    <pre>X-API-Key: sk_…
+# or
+Authorization: Bearer sk_…</pre>
+  </div>
+</section>
+
+<section class="panel docs">
+  <div class="panel-head"><h2>{{ t('docs_endpoints') }}</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>UI</th>
+          <th>Path</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slug, label, path in endpoints %}
+        <tr class="{% if allowed and slug in allowed %}is-allowed{% endif %}">
+          <td>{{ label }}</td>
+          <td><code>POST {{ path }}</code></td>
+          <td>
+            {% if allowed and slug in allowed %}
+              <span class="tag ok">{{ t('allowed') }}</span>
+            {% elif allowed %}
+              <span class="muted">{{ t('not_on_key') }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        <tr>
+          <td>Server Side</td>
+          <td><code>POST /api/build</code> + <code>type=serverside</code></td>
+          <td>
+            {% if details and details.serverside_allowed %}
+              <span class="tag ok">{{ t('allowed') }}</span>
+            {% elif details %}
+              <span class="muted">{{ t('not_on_key') }}</span>
+            {% endif %}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel docs">
+  <div class="panel-head"><h2>{{ t('docs_start') }}</h2></div>
+  <div class="code-block">
+    <button type="button" class="icon-btn" data-copy-code>{{ t('copy') }}</button>
+    <pre>{
+  "url": "https://your-host.com/payload.apk",
+  "name": "My App",
+  "icon_url": "",
+  "lang": "en"
+}</pre>
+  </div>
+  <div class="code-block">
+    <button type="button" class="icon-btn" data-copy-code>{{ t('copy') }}</button>
+    <pre>curl -X POST "{{ api_base }}/api/play" \
+  -H "X-API-Key: sk_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"url\":\"https://host.com/app.apk\",\"name\":\"My App\",\"icon_url\":\"\"}"</pre>
+  </div>
+</section>
+
+<section class="panel docs">
+  <div class="panel-head"><h2>{{ t('docs_response') }}</h2></div>
+  <div class="code-block">
+    <button type="button" class="icon-btn" data-copy-code>{{ t('copy') }}</button>
+    <pre>{
+  "ok": true,
+  "build_id": "build_…",
+  "ui": "playstore",
+  "status_url": "/api/status/build_…",
+  "logs_url": "/api/logs/build_…",
+  "download_url": "/api/download/build_…"
+}</pre>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/status/&lt;build_id&gt;</code></td></tr>
+        <tr><td>GET</td><td><code>/api/logs/&lt;build_id&gt;</code></td></tr>
+        <tr><td>GET</td><td><code>/api/download/&lt;build_id&gt;</code></td></tr>
+        <tr><td>GET</td><td><code>/api/get-api-details</code></td></tr>
+        <tr><td>GET</td><td><code>/api/langs</code></td></tr>
+        <tr><td>POST</td><td><code>/api/force/dynamic</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel docs">
+  <div class="panel-head"><h2>{{ t('docs_langs') }}</h2></div>
+  {% if langs %}
+  <div class="ui-pills">
+    {% for item in langs %}
+      <span class="tag">{{ item.label or item.code }} <code>{{ item.code }}</code></span>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="code-block">
+    <button type="button" class="icon-btn" data-copy-code>{{ t('copy') }}</button>
+    <pre>GET {{ api_base }}/api/langs
+X-API-Key: sk_…</pre>
+  </div>
+</section>
+<script>
+(function () {
+  var copiedL = {{ t('copied')|tojson }};
+  document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var pre = btn.parentElement && btn.parentElement.querySelector("pre");
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.textContent.trim()).then(function () {
+        var old = btn.textContent;
+        btn.textContent = copiedL;
+        setTimeout(function () { btn.textContent = old; }, 1100);
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

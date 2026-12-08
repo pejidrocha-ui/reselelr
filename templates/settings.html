@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}{{ t('set_title') }} · {{ t('brand') }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ t('set_eyebrow') }}</p>
+    <h1>{{ t('set_title') }}</h1>
+    <p class="page-sub">{{ t('set_sub') }}</p>
+  </div>
+</header>
+
+<form method="post" class="settings-form">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>{{ t('set_conn') }}</h2>
+        <p class="panel-sub">{{ t('set_conn_sub') }}</p>
+      </div>
+    </div>
+    <div class="settings-fields">
+      <label class="field-full">
+        {{ t('api_base') }}
+        <input type="url" name="api_base" required value="{{ api_base }}" placeholder="http://host:5001" />
+      </label>
+      <div class="settings-two">
+        <label>
+          {{ t('api_key') }}
+          <div class="secret-field">
+            <input type="password" id="api_key" name="api_key" required value="{{ api_key }}" autocomplete="off" />
+            <button type="button" class="icon-btn" data-toggle-secret="api_key">{{ t('show') }}</button>
+            <button type="button" class="icon-btn" data-copy-input="api_key">{{ t('copy') }}</button>
+          </div>
+        </label>
+        <label>
+          {{ t('bot_token') }}
+          <div class="secret-field">
+            <input type="password" id="bot_token" name="bot_token" value="{{ bot_token }}" autocomplete="off" />
+            <button type="button" class="icon-btn" data-toggle-secret="bot_token">{{ t('show') }}</button>
+            <button type="button" class="icon-btn" data-copy-input="bot_token">{{ t('copy') }}</button>
+          </div>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>{{ t('allowed_uis') }}</h2>
+        <p class="panel-sub">{{ t('allowed_uis_sub') }}</p>
+      </div>
+    </div>
+    {% if details_error %}
+      <div class="notice warn"><code>{{ details_error }}</code></div>
+    {% elif uis %}
+      <div class="ui-pills">
+        {% for slug in (details.uis_normal or uis) %}
+          <span class="tag">{{ ui_label(slug) }} <code>/api/{{ slug }}</code></span>
+        {% endfor %}
+        {% if details and details.uis_force %}
+          {% for slug in details.uis_force %}
+            <span class="tag">{{ ui_label(slug) }} <code>/api/{{ slug }}</code></span>
+          {% endfor %}
+          {% if details.force_dynamic_allowed %}
+            <span class="tag">Force Dynamic <code>/api/force/dynamic</code></span>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% if langs %}
+        <div class="option-block">
+          <span class="option-label">APK langs</span>
+          <div class="ui-pills">
+            {% for item in langs %}
+              <span class="tag">{{ item.label or item.code }} <code>{{ item.code }}</code></span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+      {% if details %}
+        <div class="meta-row">
+          <span>OK <strong>{{ details.builds_ok }}</strong></span>
+          <span>Fail <strong>{{ details.builds_fail }}</strong></span>
+          <span>IP <code>{{ details.ip }}</code></span>
+        </div>
+      {% endif %}
+    {% else %}
+      <p class="empty">{{ t('api_set_key') }}</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>{{ t('bot_defaults') }}</h2>
+        <p class="panel-sub">{{ t('bot_defaults_sub') }}</p>
+      </div>
+    </div>
+    <div class="settings-fields">
+      <label class="field-full">
+        {{ t('default_ui') }}
+        <span class="field-hint">{{ t('default_ui_hint') }}</span>
+        <select name="default_ui">
+          {% if uis %}
+            {% for slug in uis %}
+              <option value="{{ slug }}" {% if slug == default_ui %}selected{% endif %}>{{ ui_label(slug) }}</option>
+            {% endfor %}
+          {% else %}
+            <option value="play">Play Store</option>
+          {% endif %}
+        </select>
+      </label>
+      <label class="field-full">
+        {{ t('default_lang') }}
+        <span class="field-hint">{{ t('default_lang_hint') }}</span>
+        <select name="default_apk_lang">
+          {% if langs %}
+            {% for item in langs %}
+              <option value="{{ item.code }}" {% if item.code == default_apk_lang %}selected{% endif %}>{{ item.label or item.code }}</option>
+            {% endfor %}
+          {% else %}
+            <option value="en" {% if default_apk_lang == 'en' %}selected{% endif %}>English</option>
+            <option value="zh" {% if default_apk_lang == 'zh' %}selected{% endif %}>中文</option>
+            <option value="pt" {% if default_apk_lang == 'pt' %}selected{% endif %}>Português</option>
+          {% endif %}
+        </select>
+      </label>
+      <label class="field-full">
+        {{ t('support_admin') }}
+        <span class="field-hint">{{ t('support_hint') }}</span>
+        <input type="text" name="support_admin" value="{{ support_admin or '' }}" autocomplete="off" />
+      </label>
+      <div class="switch-card {% if not selector_ok %}is-disabled{% endif %}">
+        <div class="switch-copy">
+          <strong>{{ t('ui_selector') }}</strong>
+          {% if selector_ok %}
+            <p>{{ t('ui_selector_ok') }}</p>
+          {% else %}
+            <p>{{ t('ui_selector_need') }}</p>
+          {% endif %}
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="enable_ui_selector" {% if enable_ui_selector and selector_ok %}checked{% endif %} {% if not selector_ok %}disabled{% endif %} />
+          <span class="switch-ui"></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <div class="settings-footer">
+    <button type="submit" class="btn primary">{{ t('save_settings') }}</button>
+  </div>
+</form>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('ui_image') }}</h2>
+      <p class="panel-sub">{{ t('ui_image_sub') }}</p>
+    </div>
+  </div>
+  <div class="ui-preview-row">
+    {% if ui_preview %}
+      <div class="ui-preview-thumb">
+        <img src="{{ url_for('admin.settings_ui_preview_file') }}?t={{ ui_preview.stat().st_mtime|int }}" alt="" />
+      </div>
+      <div class="ui-preview-meta">
+        <p><strong>{{ t('ui_active') }}</strong> · <code>{{ ui_preview.name }}</code></p>
+        <form method="post" action="{{ url_for('admin.settings_ui_preview') }}" class="inline-actions">
+          <input type="hidden" name="action" value="clear" />
+          <button type="submit" class="btn danger">{{ t('remove_image') }}</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="ui-preview-meta">
+        <p><strong>{{ t('ui_none') }}</strong></p>
+        <p class="field-hint">{{ t('ui_none_hint') }}</p>
+      </div>
+    {% endif %}
+  </div>
+  <form method="post" action="{{ url_for('admin.settings_ui_preview') }}" enctype="multipart/form-data" class="ui-preview-upload">
+    <input type="hidden" name="action" value="upload" />
+    <label class="field-full">
+      {{ t('upload_image') }}
+      <input type="file" name="ui_preview" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required />
+    </label>
+    <button type="submit" class="btn primary">{{ t('save_image') }}</button>
+  </form>
+</section>
+
+<script>
+(function () {
+  var showL = {{ t('show')|tojson }};
+  var hideL = {{ t('hide')|tojson }};
+  var copiedL = {{ t('copied')|tojson }};
+  function mark(btn, text) {
+    var old = btn.textContent;
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = old; }, 1100);
+  }
+  document.querySelectorAll("[data-toggle-secret]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var el = document.getElementById(btn.getAttribute("data-toggle-secret"));
+      if (!el) return;
+      var show = el.type === "password";
+      el.type = show ? "text" : "password";
+      btn.textContent = show ? hideL : showL;
+    });
+  });
+  document.querySelectorAll("[data-copy-input]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var el = document.getElementById(btn.getAttribute("data-copy-input"));
+      if (!el || !el.value) return;
+      navigator.clipboard.writeText(el.value).then(function () { mark(btn, copiedL); });
+    });
+  });
+})();
+</script>
+{% endblock %}

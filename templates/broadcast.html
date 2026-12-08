@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ t('bc_title') }} · {{ t('brand') }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ t('bc_eyebrow') }}</p>
+    <h1>{{ t('bc_title') }}</h1>
+    <p class="page-sub">{{ t('bc_sub') }}</p>
+  </div>
+  <div class="chip">{{ t('bc_recipients', n=active_count) }}</div>
+</header>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('bc_compose') }}</h2>
+      <p class="panel-sub">{{ t('bc_compose_sub') }}</p>
+    </div>
+  </div>
+  <form method="post" class="stack" onsubmit="return confirm({{ t('bc_confirm')|tojson }});">
+    <label>
+      {{ t('bc_message') }}
+      <textarea name="message" rows="7" required></textarea>
+    </label>
+    <div class="actions">
+      <button type="submit" class="btn primary" {% if active_count == 0 %}disabled{% endif %}>{{ t('bc_send') }}</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('bc_history') }}</h2>
+      <p class="panel-sub">{{ t('bc_history_sub') }}</p>
+    </div>
+  </div>
+  {% if history %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ t('col_when') }}</th>
+          <th>{{ t('col_message') }}</th>
+          <th>{{ t('col_sent') }}</th>
+          <th>{{ t('col_failed') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in history %}
+        <tr>
+          <td>{{ b.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="msg-preview">{{ b.message }}</td>
+          <td>{{ b.sent_count }}</td>
+          <td>{{ b.fail_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">{{ t('bc_empty') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

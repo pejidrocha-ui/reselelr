@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ t('dash_title') }} · {{ t('brand') }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ t('dash_eyebrow') }}</p>
+    <h1>{{ t('dash_title') }}</h1>
+    <p class="page-sub">{{ t('dash_sub') }}</p>
+  </div>
+  {% if bot %}
+  <div class="chip ok"><span class="dot live"></span> {{ t('bot_live') }} · @{{ bot.username }}</div>
+  {% else %}
+  <div class="chip warn"><span class="dot"></span> {{ t('bot_off') }}</div>
+  {% endif %}
+</header>
+
+<div class="status-bar">
+  <span class="status-k">{{ t('api') }}</span>
+  <code>{{ api_base }}</code>
+  {% if details_error %}
+    <span class="tag danger">{{ t('api_failed') }}</span>
+  {% elif details %}
+    <span class="tag">{{ (details.uis_public or [])|length }} UI</span>
+    {% if details.force_allowed %}<span class="tag">Force</span>{% endif %}
+    {% if details.serverside_allowed %}<span class="tag">Server Side</span>{% endif %}
+    {% if details.track_allowed %}<span class="tag">Track</span>{% endif %}
+  {% else %}
+    <a href="{{ url_for('admin.settings') }}">{{ t('api_set_key') }}</a>
+  {% endif %}
+</div>
+
+<section class="stats">
+  <article><span>{{ t('stat_users') }}</span><strong>{{ stats.users }}</strong></article>
+  <article><span>{{ t('stat_active') }}</span><strong>{{ stats.active_users }}</strong></article>
+  <article><span>{{ t('stat_banned') }}</span><strong>{{ stats.banned }}</strong></article>
+  <article><span>{{ t('stat_plans') }}</span><strong>{{ stats.plans }}</strong></article>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('free_title') }}</h2>
+      <p class="panel-sub">{{ t('free_sub') }}</p>
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('admin.free_usage_toggle') }}" class="free-toggle">
+    <span class="tag {% if free_usage_enabled %}ok{% else %}danger{% endif %}">
+      {% if free_usage_enabled %}{{ t('free_on') }}{% else %}{{ t('free_off') }}{% endif %}
+    </span>
+    {% if free_usage_enabled %}
+    <button class="btn" type="submit" name="enabled" value="0">{{ t('free_disable') }}</button>
+    {% else %}
+    <button class="btn primary" type="submit" name="enabled" value="1">{{ t('free_enable') }}</button>
+    {% endif %}
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('recent_title') }}</h2>
+      <p class="panel-sub">{{ t('recent_sub') }}</p>
+    </div>
+    <a href="{{ url_for('admin.users') }}">{{ t('view_all') }}</a>
+  </div>
+  {% if recent %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ t('col_user') }}</th>
+          <th>{{ t('col_tg') }}</th>
+          <th>{{ t('col_plan') }}</th>
+          <th>{{ t('col_builds') }}</th>
+          <th>{{ t('col_joined') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in recent %}
+        <tr>
+          <td><a href="{{ url_for('admin.users_detail', user_id=u.id) }}">{{ u.display_name() }}</a></td>
+          <td><code>{{ u.telegram_id }}</code></td>
+          <td>{{ u.plan.name if u.plan else "—" }}</td>
+          <td>
+            {% if u.plan and u.plan.builds_limit is none %}{{ u.builds_used }} / ∞
+            {% elif u.plan %}{{ u.builds_used }} / {{ u.plan.builds_limit }}
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">{{ t('empty_users') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

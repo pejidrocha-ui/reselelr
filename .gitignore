@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.db
+instance/
+.venv/
+venv/
+*.egg-info/
+.DS_Store
+workspace/
+assets/ui_preview.jpg
+assets/ui_preview.jpeg
+assets/ui_preview.png
+assets/ui_preview.webp

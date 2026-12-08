@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="{{ panel_lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}{{ t('brand') }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;650;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=prod2" />
+</head>
+<body class="{% if session.get('admin_logged_in') %}is-app{% else %}is-auth{% endif %}">
+  {% if session.get('admin_logged_in') %}
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="brand-mark">R</span>
+        <div>
+          <strong>{{ t('brand') }}</strong>
+          <small>{{ t('brand_sub') }}</small>
+        </div>
+      </div>
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false">{{ t('nav_menu') }}</button>
+    </div>
+    <p class="nav-label">{{ t('nav_workspace') }}</p>
+    <nav id="sideNav">
+      <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">{{ t('nav_dashboard') }}</a>
+      <a href="{{ url_for('admin.users') }}" class="{% if request.endpoint and 'users' in request.endpoint %}active{% endif %}">{{ t('nav_users') }}</a>
+      <a href="{{ url_for('admin.plans') }}" class="{% if request.endpoint and 'plans' in request.endpoint %}active{% endif %}">{{ t('nav_plans') }}</a>
+      <a href="{{ url_for('admin.broadcast') }}" class="{% if request.endpoint == 'admin.broadcast' %}active{% endif %}">{{ t('nav_broadcast') }}</a>
+      <a href="{{ url_for('admin.settings') }}" class="{% if request.endpoint == 'admin.settings' %}active{% endif %}">{{ t('nav_settings') }}</a>
+      <a href="{{ url_for('admin.docs') }}" class="{% if request.endpoint == 'admin.docs' %}active{% endif %}">{{ t('nav_docs') }}</a>
+    </nav>
+    <div class="sidebar-foot">
+      <p class="nav-label" style="margin:0 0.2rem">{{ t('lang') }}</p>
+      <div class="lang-switch">
+        {% for code in panel_langs %}
+        <a href="{{ url_for('admin.set_lang', code=code) }}" class="{% if panel_lang == code %}active{% endif %}">{{ code|upper }}</a>
+        {% endfor %}
+      </div>
+      <a class="logout" href="{{ url_for('admin.logout') }}">{{ t('nav_logout') }}</a>
+    </div>
+  </aside>
+  {% endif %}
+
+  <main class="{% if session.get('admin_logged_in') %}with-sidebar{% else %}auth{% endif %}">
+    {% if session.get('admin_logged_in') %}<div class="content">{% endif %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+    {% if session.get('admin_logged_in') %}</div>{% endif %}
+  </main>
+  {% if session.get('admin_logged_in') %}
+  <script>
+  (function () {
+    var btn = document.getElementById("navToggle");
+    if (!btn) return;
+    var openLabel = {{ t('nav_close')|tojson }};
+    var closedLabel = {{ t('nav_menu')|tojson }};
+    btn.addEventListener("click", function () {
+      var open = document.body.classList.toggle("nav-open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? openLabel : closedLabel;
+    });
+  })();
+  </script>
+  {% endif %}
+</body>
+</html>

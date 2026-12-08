@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ t('plans_title') }} · {{ t('brand') }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ t('plans_eyebrow') }}</p>
+    <h1>{{ t('plans_title') }}</h1>
+    <p class="page-sub">{{ t('plans_sub') }}</p>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('create_plan') }}</h2>
+      <p class="panel-sub">{{ t('create_plan_sub') }}</p>
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('admin.plans_add') }}" class="form-grid">
+    <label>{{ t('name') }} <input name="name" required placeholder="Monthly / Yearly" /></label>
+    <label>{{ t('price') }} <input type="number" step="0.01" min="0" name="price" value="0" /></label>
+    <label>{{ t('builds_limit') }} <input type="number" min="0" name="builds_limit" value="10" /></label>
+    <label>{{ t('duration_days') }} <input type="number" min="1" name="duration_days" value="30" /></label>
+    <div class="span-2 check-row">
+      <label class="check"><input type="checkbox" name="unlimited_builds" /><div>{{ t('unlimited_builds') }}</div></label>
+      <label class="check"><input type="checkbox" name="never_expires" /><div>{{ t('never_expires') }}</div></label>
+    </div>
+    <label class="span-2">{{ t('description') }} <input name="description" placeholder="{{ t('optional') }}" /></label>
+    <div class="span-2 actions">
+      <button type="submit" class="btn primary">{{ t('create_btn') }}</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('existing_plans') }}</h2>
+      <p class="panel-sub">{{ t('existing_plans_sub') }}</p>
+    </div>
+  </div>
+  {% for p in plans %}
+  <details class="plan-card">
+    <summary>
+      <div>
+        <strong>{{ p.name }}</strong>
+        {% if p.is_default %}<span class="tag ok">{{ t('default') }}</span>{% endif %}
+        {% if not p.is_active %}<span class="tag danger">{{ t('inactive') }}</span>{% endif %}
+      </div>
+      <div class="tags">
+        <span class="tag">{{ p.builds_label() }}</span>
+        <span class="tag">{{ p.duration_label() }}</span>
+        <span class="tag">${{ '%.2f'|format(p.price) }}</span>
+        <span class="tag">{{ t('users_count', n=p.users|length) }}</span>
+      </div>
+    </summary>
+    <form method="post" action="{{ url_for('admin.plans_update', plan_id=p.id) }}" class="form-grid" style="margin-top:0.9rem;padding-top:0.9rem;border-top:1px solid var(--line)">
+      <label>{{ t('name') }} <input name="name" value="{{ p.name }}" required /></label>
+      <label>{{ t('price') }} <input type="number" step="0.01" min="0" name="price" value="{{ p.price }}" /></label>
+      <label>{{ t('builds_limit') }} <input type="number" min="0" name="builds_limit" value="{{ p.builds_limit if p.builds_limit is not none else 0 }}" /></label>
+      <label>{{ t('duration_days') }} <input type="number" min="1" name="duration_days" value="{{ p.duration_days if p.duration_days is not none else 30 }}" /></label>
+      <div class="span-2 check-row">
+        <label class="check"><input type="checkbox" name="unlimited_builds" {% if p.builds_limit is none %}checked{% endif %} /><div>{{ t('unlimited_builds') }}</div></label>
+        <label class="check"><input type="checkbox" name="never_expires" {% if p.duration_days is none %}checked{% endif %} /><div>{{ t('never_expires') }}</div></label>
+        <label class="check"><input type="checkbox" name="is_active" {% if p.is_active %}checked{% endif %} /><div>{{ t('active') }}</div></label>
+        <label class="check"><input type="checkbox" name="make_default" {% if p.is_default %}checked{% endif %} /><div>{{ t('make_default') }}</div></label>
+      </div>
+      <label class="span-2">{{ t('description') }} <input name="description" value="{{ p.description or '' }}" /></label>
+      <div class="span-2 actions">
+        <button type="submit" class="btn primary">{{ t('save_plan') }}</button>
+      </div>
+    </form>
+    {% if not p.is_default %}
+    <form method="post" action="{{ url_for('admin.plans_delete', plan_id=p.id) }}" onsubmit="return confirm({{ t('delete_plan_confirm')|tojson }});" style="margin-top:0.55rem">
+      <button type="submit" class="btn danger ghost">{{ t('delete_plan') }}</button>
+    </form>
+    {% endif %}
+  </details>
+  {% endfor %}
+</section>
+{% endblock %}

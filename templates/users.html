@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ t('users_title') }} · {{ t('brand') }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ t('users_eyebrow') }}</p>
+    <h1>{{ t('users_title') }}</h1>
+    <p class="page-sub">{{ t('users_sub') }}</p>
+  </div>
+  <form class="search" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('search_ph') }}" />
+    <button type="submit" class="btn">{{ t('search') }}</button>
+  </form>
+</header>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('add_user') }}</h2>
+      <p class="panel-sub">{{ t('add_user_sub') }}</p>
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('admin.users_add') }}" class="form-grid">
+    <label>{{ t('tg_id') }} <input name="telegram_id" required placeholder="123456789" /></label>
+    <label>{{ t('username') }} <input name="username" placeholder="@…" /></label>
+    <label class="span-2">{{ t('notes') }} <input name="notes" placeholder="{{ t('notes_ph') }}" /></label>
+    <div class="span-2 actions">
+      <button type="submit" class="btn primary">{{ t('add_btn') }}</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('directory') }}</h2>
+      <p class="panel-sub">{{ t('directory_sub', n=users|length) }}</p>
+    </div>
+  </div>
+  {% if track_allowed %}
+  <p class="section-note">{{ t('track_note') }}</p>
+  {% endif %}
+  {% if users %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ t('col_user') }}</th>
+          <th>{{ t('col_tg') }}</th>
+          <th>{{ t('col_plan') }}</th>
+          <th>{{ t('col_builds') }}</th>
+          <th>{{ t('col_status') }}</th>
+          <th>{{ t('col_actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <strong>{{ u.display_name() }}</strong>
+            {% if u.lang %}<span class="muted"> · {{ u.lang }}</span>{% endif %}
+          </td>
+          <td><code>{{ u.telegram_id }}</code></td>
+          <td>{{ u.plan.name if u.plan else t('no_plan') }}</td>
+          <td>
+            {% if u.plan and u.plan.builds_limit is none %}{{ u.builds_used }} / ∞
+            {% elif u.plan %}{{ u.builds_used }} / {{ u.plan.builds_limit }}
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if u.is_banned %}
+              <span class="tag danger">{{ t('status_banned') }}</span>
+            {% elif u.is_plan_expired() %}
+              <span class="tag warn">{{ t('status_expired') }}</span>
+            {% else %}
+              <span class="tag ok">{{ t('status_ok') }}</span>
+            {% endif %}
+            {% if force_dynamic_allowed and u.dynamic_force %}<span class="tag">DF</span>{% endif %}
+            {% if track_allowed and u.apk_track %}<span class="tag">Track</span>{% endif %}
+          </td>
+          <td>
+            <a class="btn sm" href="{{ url_for('admin.users_detail', user_id=u.id) }}">{{ t('edit') }}</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">{{ t('empty_users') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}{{ user.display_name() }} · {{ t('brand') }}{% endblock %}
+{% block content %}
+<p style="margin:0 0 0.75rem"><a href="{{ url_for('admin.users') }}">{{ t('back_users') }}</a></p>
+
+<div class="user-hero">
+  <div>
+    <p class="eyebrow">{{ t('user_detail') }}</p>
+    <h1>{{ user.display_name() }}</h1>
+    <p class="meta"><code>{{ user.telegram_id }}</code>
+      {% if user.created_at %} · {{ t('col_joined') }} {{ user.created_at.strftime('%Y-%m-%d') }}{% endif %}
+    </p>
+  </div>
+  <div class="tags">
+    {% if user.is_banned %}
+      <span class="tag danger">{{ t('status_banned') }}</span>
+    {% elif user.is_plan_expired() %}
+      <span class="tag warn">{{ t('status_expired') }}</span>
+    {% else %}
+      <span class="tag ok">{{ t('status_ok') }}</span>
+    {% endif %}
+    <span class="tag">{{ user.plan.name if user.plan else t('no_plan') }}</span>
+    {% if force_dynamic_allowed and user.dynamic_force %}<span class="tag">Dynamic Force</span>{% endif %}
+    {% if track_allowed and user.apk_track %}<span class="tag">Tracking</span>{% endif %}
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('admin.users_update', user_id=user.id) }}">
+  <input type="hidden" name="next" value="detail" />
+
+  <div class="section">
+    <h3>{{ t('section_profile') }}</h3>
+    <div class="form-grid">
+      <label>{{ t('username') }} <input name="username" value="{{ user.username or '' }}" /></label>
+      <label>{{ t('tg_id') }} <input value="{{ user.telegram_id }}" disabled /></label>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>{{ t('section_plan') }}</h3>
+    <div class="form-grid">
+      <label class="span-2">{{ t('plan') }}
+        <select name="plan_id">
+          {% for p in plans %}
+          <option value="{{ p.id }}" {% if user.plan_id == p.id %}selected{% endif %}>
+            {{ p.name }} · {{ p.builds_label() }} · {{ p.duration_label() }}
+          </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>{{ t('builds_used') }}
+        <input type="number" min="0" name="builds_used" value="{{ user.builds_used }}" />
+      </label>
+      <label>{{ t('expires') }}
+        <input value="{% if user.plan_expires_at %}{{ user.plan_expires_at.strftime('%Y-%m-%d') }}{% else %}{{ t('never') }}{% endif %}" disabled />
+      </label>
+      <label>{{ t('ss_limit') }}
+        <span class="field-hint">{{ t('ss_hint') }}</span>
+        <input type="number" min="0" max="100" name="ss_link_limit" value="{{ user.ss_limit() }}" />
+      </label>
+    </div>
+    <div class="toggle-stack" style="margin-top:0.85rem">
+      <div class="switch-card">
+        <div class="switch-copy">
+          <strong>{{ t('reset_builds') }}</strong>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="reset_builds" />
+          <span class="switch-ui"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>{{ t('section_features') }}</h3>
+    <div class="toggle-stack">
+      <div class="switch-card">
+        <div class="switch-copy">
+          <strong>{{ t('banned') }}</strong>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="is_banned" {% if user.is_banned %}checked{% endif %} />
+          <span class="switch-ui"></span>
+        </label>
+      </div>
+
+      {% if force_dynamic_allowed %}
+      <div class="switch-card">
+        <div class="switch-copy">
+          <strong>{{ t('dynamic_force') }}</strong>
+          <p>{{ t('dynamic_hint') }}</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="dynamic_force" {% if user.dynamic_force %}checked{% endif %} />
+          <span class="switch-ui"></span>
+        </label>
+      </div>
+      {% endif %}
+
+      {% if track_allowed %}
+      <div class="switch-card">
+        <div class="switch-copy">
+          <strong>{{ t('apk_track') }}</strong>
+          <p>{{ t('apk_track_hint') }}</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="apk_track" {% if user.apk_track %}checked{% endif %} />
+          <span class="switch-ui"></span>
+        </label>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>{{ t('section_notes') }}</h3>
+    <label>{{ t('notes') }}
+      <textarea name="notes" rows="3">{{ user.notes or '' }}</textarea>
+    </label>
+  </div>
+
+  <div class="actions" style="margin:0.85rem 0 1.25rem">
+    <button type="submit" class="btn primary">{{ t('save_user') }}</button>
+    <a class="btn" href="{{ url_for('admin.users') }}">{{ t('back_users') }}</a>
+  </div>
+</form>
+
+<div class="section danger-zone">
+  <h3>{{ t('section_danger') }}</h3>
+  <form method="post" action="{{ url_for('admin.users_delete', user_id=user.id) }}" onsubmit="return confirm({{ t('delete_confirm')|tojson }});">
+    <button type="submit" class="btn danger">{{ t('delete_user') }}</button>
+  </form>
+</div>
+{% endblock %}
